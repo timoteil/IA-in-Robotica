@@ -1,0 +1,17 @@
+Metadata-Version: 2.4
+Name: ur5-graspgenx
+Version: 0.1.0
+Summary: Laptop-side RealSense D435 + UR5 (ur-rtde) + OnRobot RG2/RG6 client for remote H200 GraspGenX inference
+Requires-Python: <3.13,>=3.10
+Requires-Dist: numpy<2.0,>=1.26
+Requires-Dist: scipy>=1.11
+Requires-Dist: pyzmq>=25.0
+Requires-Dist: msgpack>=1.0
+Requires-Dist: msgpack-numpy>=0.4.8
+Requires-Dist: pyyaml>=6.0
+Requires-Dist: opencv-contrib-python>=4.9
+Requires-Dist: open3d>=0.18
+Requires-Dist: pyrealsense2>=2.55
+Requires-Dist: ur-rtde>=1.5.8
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"

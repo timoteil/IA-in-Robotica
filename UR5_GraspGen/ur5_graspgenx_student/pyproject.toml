@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ur5-graspgenx"
+version = "0.1.0"
+description = "Laptop-side RealSense D435 + UR5 (ur-rtde) + OnRobot RG2/RG6 client for remote H200 GraspGenX inference"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "numpy>=1.26,<2.0",
+    "scipy>=1.11",
+    "pyzmq>=25.0",
+    "msgpack>=1.0",
+    "msgpack-numpy>=0.4.8",
+    "pyyaml>=6.0",
+    "opencv-contrib-python>=4.9",
+    "open3d>=0.18",
+    "pyrealsense2>=2.55",
+    "ur-rtde>=1.5.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ur5_graspgenx*"]

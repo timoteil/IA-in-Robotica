@@ -1,0 +1,13 @@
+numpy<2.0,>=1.26
+scipy>=1.11
+pyzmq>=25.0
+msgpack>=1.0
+msgpack-numpy>=0.4.8
+pyyaml>=6.0
+opencv-contrib-python>=4.9
+open3d>=0.18
+pyrealsense2>=2.55
+ur-rtde>=1.5.8
+
+[dev]
+pytest>=8.0

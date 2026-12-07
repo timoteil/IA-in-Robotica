@@ -1,0 +1,110 @@
+# Robot, gripper, camera, and remote GraspGenX server configuration.
+# Edit UR5 IP, OnRobot wiring details, and mounting offsets before live execution.
+
+server:
+  # Local endpoint forwarded via: ssh -N -L 5556:127.0.0.1:5556 ai@100.111.12.103
+  host: "127.0.0.1"
+  port: 5556
+  timeout_ms: 60000
+  # "graspmoe" (diffusion + top-down OBB scored by discriminator) or "diffusion"
+  planner: "graspmoe"
+  num_grasps: 300
+  grasp_threshold: 0.55
+  topk_num_grasps: -1
+  moe_obb_density: "dense"
+  moe_obb_position_spacing_cm: 1.5
+  moe_z_offsets_cm: [-4.0, -2.0, 0.0, 1.0, 2.0, 3.0]
+
+
+
+camera:
+  # Intel RealSense D435 settings
+  width: 848
+  height: 480
+  fps: 30
+  warmup_frames: 30
+  min_depth_m: 0.25
+  max_depth_m: 2.0
+  enable_filters: true
+  serial_number: null  # Optional: set specific D435 serial number if multiple cameras are attached
+
+robot:
+  ip: "10.23.9.116"
+  # Conservative motion speeds for initial bring-up (increase only after verification)
+  move_l_speed: 0.12       # m/s
+  move_l_accel: 0.20       # m/s^2
+  move_j_speed: 0.40       # rad/s
+  move_j_accel: 0.60       # rad/s^2
+  # Joint positions in radians (6 joints: base, shoulder, elbow, wrist1, wrist2, wrist3)
+  # Park pose should keep the arm outside the D435 view of the table workspace.
+  park_joints_rad: [-2.1538, -2.0758, -0.9214, -1.6066, 1.6717, -0.5344]
+  # Optional drop-off pose (joint angles in radians) after lifting an object.
+  place_joints_rad: [-1.9575, -2.2979, -0.7834, -0.8241, 1.665, -0.145]
+  place_above_joints_rad: [-1.937, -2.1496, -0.6721, -0.6246, 1.5438, -0.144]
+  # Reach envelope safety check relative to UR5 base origin (meters)
+  min_reach_m: 0.18
+  max_reach_m: 0.80
+
+gripper:
+  model: "onrobot_RG2"
+  z_mount_offset_m: 0.003
+  yaw_mount_offset_deg: 0.0
+  fingertip_depth_m: 0.18
+  closed_fingertip_depth_m: 0.228
+  # ur_rtde_script: call rg_grip via UR controller (works). compute_box_xmlrpc: direct
+  # laptop→box (often silent no-op, especially when safety_failed=True).
+  backend: "ur_rtde_script"
+  compute_box:
+    host: "10.23.9.116"
+    port: 41414
+    tool_id: 0
+    open_width_mm: 100.0
+    close_width_mm: 0.0
+    force_n: 30.0
+
+grasp:
+  pre_grasp_offset_m: 0.10     # Standoff behind grasp pose along gripper -Z
+  lift_height_m: 0.15          # Vertical lift along UR5 base +Z after closing jaws
+  table_clearance_m: 0.004     # Minimum allowed fingertip height above calibrated table
+  max_approach_tilt_deg: 50.0  # Safety ceiling on approach tilt. The height curve below is the real cap.
+  min_object_points: 100       # Minimum segmented points per object cluster
+  max_table_backoff_m: 0.085    # Maximum distance to move the table plane down
+  # Approach-tilt cap grows with object height. A 1.5 cm object is capped near
+  # tilt_flat_deg; at/above tilt_tall_height_m the cap is tilt_tall_deg.
+  tilt_flat_deg: 20.0
+  tilt_tall_deg: 50.0
+  tilt_flat_height_m: 0.015
+  tilt_tall_height_m: 0.045
+  # Fingertip band as a fraction of object height. Skipped below tip_band_min_height_m.
+  # The 12 mm foot-pinch floor applies only once the object is at least
+  # tip_band_floor_min_height_m. Shorter objects use table clearance as the
+  # lower bound, because a top-down closed tip is backed off onto that plane.
+  tip_band_low_frac: 0.18
+  tip_band_high_frac: 0.92
+  tip_band_min_height_m: 0.025
+  tip_band_floor_m: 0.012
+  tip_band_floor_min_height_m: 0.050
+  tip_band_high_margin_m: 0.010
+  jaw_width_margin_m: 0.004    # Reject a pinch whose closing-axis half-width exceeds the open jaw by this margin
+  # Discriminator score dominates. These costs only reorder near-ties.
+  rank_tilt_cost: 0.15
+  rank_tip_cost: 0.10
+  rank_lateral_cost: 0.15
+  rank_behind_cost: 0.20
+  rank_backoff_cost: 0.10
+  rank_wrist_cost: 0.05
+  # Synthesize top-down grasps when a side pinch cannot land (finger sagitta at
+  # the thinnest in-plane half-width exceeds the object's height budget).
+  synthesize_topdown_grasps: true
+  engagement_depth_tolerance_m: 0.006
+  low_object_num_yaws: 12
+  low_object_grid_spacing_m: 0.010
+  reject_behind_approaches: true
+  behind_approach_dot_thresh: -0.15
+
+segmentation:
+  table_margin_m: 0.005        # Ignore points within this distance above z_table
+  voxel_size_m: 0.004          # Downsampling voxel size before clustering
+  dbscan_eps_m: 0.020          # DBSCAN cluster neighborhood radius
+  dbscan_min_points: 30        # Minimum points for a valid object cluster
+  use_ransac_refinement: true  # Refine table plane removal with Open3D RANSAC
