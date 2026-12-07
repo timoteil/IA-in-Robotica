@@ -1,0 +1,94 @@
+# Robot, gripper, camera, and remote GraspGenX server configuration.
+# Edit robot.ip (and gripper.compute_box.host) to match your UR5 station before live execution.
+
+server:
+  # Instructor GraspGenX relay IP on Wi-Fi "Robotica"
+  host: "10.23.9.60"
+  port: 5556
+  timeout_ms: 60000
+  # "graspmoe" (diffusion + top-down OBB scored by discriminator) or "diffusion"
+  planner: "graspmoe"
+  num_grasps: 300
+  grasp_threshold: 0.55
+  topk_num_grasps: -1
+  moe_obb_density: "dense"
+  moe_obb_position_spacing_cm: 1.5
+  moe_z_offsets_cm: [-4.0, -2.0, 0.0, 1.0, 2.0, 3.0]
+
+camera:
+  # Intel RealSense D435 plugged into the student laptop
+  width: 848
+  height: 480
+  fps: 30
+  warmup_frames: 30
+  min_depth_m: 0.25
+  max_depth_m: 2.0
+  enable_filters: true
+  serial_number: null
+
+robot:
+  # Set to this student station's UR5 IP on Wi-Fi "Robotica"
+  ip: "10.23.9.116"
+  move_l_speed: 0.12       # m/s
+  move_l_accel: 0.20       # m/s^2
+  move_j_speed: 0.40       # rad/s
+  move_j_accel: 0.60       # rad/s^2
+  park_joints_rad: [-2.1538, -2.0758, -0.9214, -1.6066, 1.6717, -0.5344]
+  place_joints_rad: [-1.9575, -2.2979, -0.7834, -0.8241, 1.665, -0.145]
+  place_above_joints_rad: [-1.937, -2.1496, -0.6721, -0.6246, 1.5438, -0.144]
+  min_reach_m: 0.18
+  max_reach_m: 0.80
+
+gripper:
+  model: "onrobot_RG2"
+  z_mount_offset_m: 0.003
+  yaw_mount_offset_deg: 0.0
+  fingertip_depth_m: 0.18
+  closed_fingertip_depth_m: 0.228
+  backend: "ur_rtde_script"
+  compute_box:
+    # Match robot.ip above
+    host: "10.23.9.116"
+    port: 41414
+    tool_id: 0
+    open_width_mm: 100.0
+    close_width_mm: 0.0
+    force_n: 30.0
+
+grasp:
+  pre_grasp_offset_m: 0.10
+  lift_height_m: 0.15
+  table_clearance_m: 0.004
+  max_approach_tilt_deg: 50.0
+  min_object_points: 100
+  max_table_backoff_m: 0.085
+  tilt_flat_deg: 20.0
+  tilt_tall_deg: 50.0
+  tilt_flat_height_m: 0.015
+  tilt_tall_height_m: 0.045
+  tip_band_low_frac: 0.18
+  tip_band_high_frac: 0.92
+  tip_band_min_height_m: 0.025
+  tip_band_floor_m: 0.012
+  tip_band_floor_min_height_m: 0.050
+  tip_band_high_margin_m: 0.010
+  jaw_width_margin_m: 0.004
+  rank_tilt_cost: 0.15
+  rank_tip_cost: 0.10
+  rank_lateral_cost: 0.15
+  rank_behind_cost: 0.20
+  rank_backoff_cost: 0.10
+  rank_wrist_cost: 0.05
+  synthesize_topdown_grasps: true
+  engagement_depth_tolerance_m: 0.006
+  low_object_num_yaws: 12
+  low_object_grid_spacing_m: 0.010
+  reject_behind_approaches: true
+  behind_approach_dot_thresh: -0.15
+
+segmentation:
+  table_margin_m: 0.005
+  voxel_size_m: 0.004
+  dbscan_eps_m: 0.020
+  dbscan_min_points: 30
+  use_ransac_refinement: true
